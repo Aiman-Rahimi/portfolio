@@ -25,49 +25,68 @@ const items: RecognitionItem[] = [
   {
     num: "I",
     title: "Dean's List",
-    org: "UniKL & KPM",
+    org: "University Kuala Lumpur (UniKL MIIT)",
     description:
-      "Consistently placed on the Dean's List for academic excellence across both UniKL and KPM institutions.",
-    year: "2022 – 2024",
+      "Achieved Dean's List recognition for 4 semesters for academic excellence during the Bachelor's degree programme.",
+    year: "2024 – Present",
     type: "award",
   },
   {
     num: "II",
-    title: "Silver Award",
-    org: "Innovation Carnival",
+    title: "Dean's List",
+    org: "Kolej Profesional MARA Beranang",
     description:
-      "Recognised with Silver at the Innovation Carnival for a technically impressive and creatively designed project.",
-    year: "2023",
+      "Achieved Dean's List recognition for 5 semesters for academic excellence during the Diploma in Computer Science programme.",
+    year: "2022 – 2024",
     type: "award",
   },
   {
     num: "III",
-    title: "Outstanding Student",
-    org: "Student Leadership Award",
+    title: "College Outstanding Performance Award",
+    org: "Kolej Profesional MARA Beranang",
     description:
-      "Awarded Outstanding Student for exemplary contributions to campus activities, leadership, and academic performance.",
+      "Recognised for outstanding overall performance combining academic achievement and contribution during the diploma programme.",
     year: "2024",
     type: "award",
   },
-  // ── Add your certificates below ──────────────────────────────────────────
+  {
+    num: "IV",
+    title: "Silver Award",
+    org: "Innovation, Invention & Entrepreneurship Carnival 2023",
+    description:
+      "Won Silver for CuriDosa – Smart Vault Security System, a technically impressive and creatively designed project.",
+    year: "2023",
+    type: "award",
+  },
+  // ── Certificates ──────────────────────────────────────────
   {
     num: "I",
-    title: "Your Certificate Title",
-    org: "Issuing Organisation",
-    issuer: "e.g. Google, AWS, Coursera",
+    title: "RCNA – Wireless Local Area Network",
+    org: "Ruijie Certified Network Associate",
+    issuer: "Ruijie Networks",
     description:
-      "Brief description of what this certification covers and why it matters to your work.",
+      "Certified in wireless local area network fundamentals and configuration as part of the Ruijie Certified Network Associate track.",
     year: "2024",
     type: "cert",
   },
   {
     num: "II",
-    title: "Another Certificate",
-    org: "Platform / Institution",
-    issuer: "Microsoft",
+    title: "Google Project Management Professional Certificate",
+    org: "Coursera",
+    issuer: "Google",
     description:
-      "What skills or knowledge this certification validates.",
-    year: "2023",
+      "Covers core project management skills including project planning, execution, agile methodologies, and stakeholder communication.",
+    year: "2024",
+    type: "cert",
+  },
+  {
+    num: "III",
+    title: "Python Certificate",
+    org: "HackerRank",
+    issuer: "HackerRank",
+    description:
+      "Validated proficiency in Python programming fundamentals, data structures, and problem solving.",
+    year: "2024",
     type: "cert",
   },
   // ─────────────────────────────────────────────────────────────────────────
