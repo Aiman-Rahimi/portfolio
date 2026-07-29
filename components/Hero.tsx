@@ -124,7 +124,7 @@ export default function Hero() {
               transition={{ delay: 0.6 }}
               className="flex flex-col sm:flex-row sm:flex-wrap gap-3 mb-10 sm:mb-12"
             >
-              <a href="/Resume Mohamad Aiman Rahimi bin Rahim.pdf" className="btn-primary" download>
+              <a href="/AimanRahimi_Resume.pdf" className="btn-primary" download>
                 <Download size={15} />
                 Download Resume
                 <span className="text-xs opacity-70 ml-2">(PDF)</span>
