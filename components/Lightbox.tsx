@@ -1,130 +1,115 @@
 "use client";
-import { useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight } from "lucide-react";
-
-export interface LightboxPhoto {
-  src: string;
-  alt: string;
-  caption?: string;
-}
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { Photo } from "@/lib/photos";
+import { lock } from "@/lib/scroll";
+import { ease, Pic } from "./Motion";
+import Overlay from "./Overlay";
 
 interface LightboxProps {
-  photos: LightboxPhoto[];
+  photos: Photo[];
   index: number | null;
-  onClose: () => void;
-  onPrev: () => void;
-  onNext: () => void;
+  onChange: (index: number | null) => void;
 }
 
-export default function Lightbox({ photos, index, onClose, onPrev, onNext }: LightboxProps) {
-  const isOpen = index !== null && index >= 0;
+const round =
+  "min-h-11 min-w-11 flex items-center justify-center text-white/80 hover:text-white transition-colors duration-300";
 
-  const handleKey = useCallback(
-    (e: KeyboardEvent) => {
-      if (!isOpen) return;
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") onPrev();
-      if (e.key === "ArrowRight") onNext();
-    },
-    [isOpen, onClose, onPrev, onNext]
-  );
+export default function Lightbox({ photos, index, onChange }: LightboxProps) {
+  const [dir, setDir] = useState(1);
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  const open = index !== null;
+  const photo = open ? photos[index] : undefined;
+
+  const step = (d: number) => {
+    if (index === null) return;
+    setDir(d);
+    onChange((index + d + photos.length) % photos.length);
+  };
+  const latest = useRef(step);
+  latest.current = step;
 
   useEffect(() => {
-    document.addEventListener("keydown", handleKey);
-    return () => document.removeEventListener("keydown", handleKey);
-  }, [handleKey]);
-
-  useEffect(() => {
-    if (isOpen) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "";
-    return () => { document.body.style.overflow = ""; };
-  }, [isOpen]);
-
-  const photo = isOpen ? photos[index!] : null;
+    if (!open) return;
+    const back = document.activeElement as HTMLElement | null;
+    lock(true);
+    closeBtn.current?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onChange(null);
+      if (e.key === "ArrowLeft") latest.current(-1);
+      if (e.key === "ArrowRight") latest.current(1);
+    };
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("keydown", key);
+      lock(false);
+      back?.focus({ preventScroll: true });
+    };
+    // onChange is a state setter wrapper, so only opening and closing matter here
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
 
   return (
-    <AnimatePresence>
-      {isOpen && photo && (
+    <Overlay>
+      {photo && (
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Photo viewer"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
-          style={{ background: "rgba(10,10,10,0.92)", backdropFilter: "blur(8px)" }}
-          onClick={onClose}
+          transition={{ duration: 0.4 }}
+          className="fixed inset-0 z-[9999] flex flex-col bg-[#150307] text-white"
+          onClick={() => onChange(null)}
         >
-          {/* Close */}
-          <button
-            onClick={onClose}
-            className="absolute top-4 sm:top-5 right-4 sm:right-5 text-white/60 hover:text-white transition-colors z-10 min-h-11 min-w-11 flex items-center justify-center"
-            style={{ background: "rgba(255,255,255,0.1)", borderRadius: "50%", padding: "8px" }}
-          >
-            <X size={20} />
-          </button>
-
-          {/* Counter */}
-          <div
-            className="absolute top-5 left-4 sm:left-5 text-white/50 text-xs tracking-widest uppercase"
-            style={{ fontFamily: "Epilogue, sans-serif" }}
-          >
-            {(index! + 1)} / {photos.length}
+          <div className="flex items-center justify-between p-4 sm:p-5">
+            <span className="text-sm text-white/70">
+              {index! + 1} / {photos.length}
+            </span>
+            <button ref={closeBtn} onClick={() => onChange(null)} aria-label="Close" className={round}>
+              <X size={20} />
+            </button>
           </div>
 
-          {/* Prev */}
-          {photos.length > 1 && (
-            <button
-              onClick={(e) => { e.stopPropagation(); onPrev(); }}
-              className="absolute left-3 sm:left-4 md:left-8 bottom-6 sm:bottom-auto text-white/60 hover:text-white transition-colors z-10 min-h-11 min-w-11 flex items-center justify-center"
-              style={{ background: "rgba(255,255,255,0.08)", borderRadius: "50%", padding: "10px" }}
-            >
-              <ChevronLeft size={24} />
-            </button>
-          )}
+          <div className="relative mx-4 min-h-0 flex-1 sm:mx-20">
+            <AnimatePresence initial={false} custom={dir}>
+              <motion.div
+                key={photo.src}
+                custom={dir}
+                variants={{
+                  enter: (d: number) => ({ opacity: 0, x: 60 * d }),
+                  rest: { opacity: 1, x: 0 },
+                  leave: (d: number) => ({ opacity: 0, x: -60 * d }),
+                }}
+                initial="enter"
+                animate="rest"
+                exit="leave"
+                transition={{ duration: 0.6, ease }}
+                className="absolute inset-0"
+              >
+                <Pic src={photo.src} alt={photo.alt} sizes="(min-width: 640px) 85vw, 95vw" className="object-contain" />
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
-          {/* Image */}
-          <motion.div
-            key={index}
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.94 }}
-            transition={{ duration: 0.22 }}
-            className="relative flex flex-col items-center w-full max-w-5xl max-h-[85vh] px-0 sm:px-16"
+          <div
+            className="flex min-h-[5.5rem] items-center justify-between gap-4 p-4 sm:p-5"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={photo.src}
-              alt={photo.alt}
-              className="max-w-full max-h-[70vh] sm:max-h-[75vh] object-contain"
-              style={{
-                boxShadow: "0 32px 80px rgba(0,0,0,0.5)",
-                border: "1px solid rgba(255,255,255,0.08)",
-              }}
-            />
-            {photo.caption && (
-              <p
-                className="mt-4 text-white/50 text-xs tracking-wide text-center"
-                style={{ fontFamily: "Epilogue, sans-serif" }}
-              >
-                {photo.caption}
-              </p>
-            )}
-          </motion.div>
-
-          {/* Next */}
-          {photos.length > 1 && (
-            <button
-              onClick={(e) => { e.stopPropagation(); onNext(); }}
-              className="absolute right-3 sm:right-4 md:right-8 bottom-6 sm:bottom-auto text-white/60 hover:text-white transition-colors z-10 min-h-11 min-w-11 flex items-center justify-center"
-              style={{ background: "rgba(255,255,255,0.08)", borderRadius: "50%", padding: "10px" }}
-            >
-              <ChevronRight size={24} />
+            <button onClick={() => step(-1)} aria-label="Previous photo" className={round}>
+              <ChevronLeft size={22} />
             </button>
-          )}
+            <p className="max-w-xl text-center text-sm text-white/80" aria-live="polite">
+              {photo.caption}
+            </p>
+            <button onClick={() => step(1)} aria-label="Next photo" className={round}>
+              <ChevronRight size={22} />
+            </button>
+          </div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </Overlay>
   );
 }

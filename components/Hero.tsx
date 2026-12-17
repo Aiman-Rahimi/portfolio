@@ -1,241 +1,102 @@
 "use client";
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Download, ArrowRight, MapPin } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import Silk from "./Silk";
+import { Pic } from "./Motion";
 
-const roles = [
-  "Full Stack Developer",
-  "React Native Engineer",
-  "AI App Builder",
-  "Software Engineering Student",
-];
+const wait = (d: number) => ({ "--d": `${d}s` }) as React.CSSProperties;
 
-const marqueeItems = [
-  { name: "React",         icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" },
-  { name: "Next.js",       icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg" },
-  { name: "TypeScript",    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" },
-  { name: "Node.js",       icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" },
-  { name: "React Native",  icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" },
-  { name: "PostgreSQL",    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" },
-  { name: "Firebase",      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg" },
-  { name: "Python",        icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" },
-  { name: "PHP",           icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg" },
-  { name: "MongoDB",       icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg" },
-  { name: "React",         icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" },
-  { name: "Next.js",       icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nextjs/nextjs-original.svg" },
-  { name: "TypeScript",    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/typescript/typescript-original.svg" },
-  { name: "Node.js",       icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" },
-  { name: "React Native",  icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg" },
-  { name: "PostgreSQL",    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg" },
-  { name: "Firebase",      icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg" },
-  { name: "Python",        icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" },
-  { name: "PHP",           icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/php/php-original.svg" },
-  { name: "MongoDB",       icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg" },
-];
-
+/** The name stands behind him, the silk behind both. They part as the page scrolls. */
 export default function Hero() {
-  const [roleIdx, setRoleIdx] = useState(0);
-  const [displayed, setDisplayed] = useState("");
-  const [deleting, setDeleting] = useState(false);
+  const ref = useRef<HTMLElement>(null);
+  const still = useReducedMotion();
+  const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const left = useTransform(p, [0, 1], ["0vw", "-24vw"]);
+  const right = useTransform(p, [0, 1], ["0vw", "24vw"]);
+  const scale = useTransform(p, [0, 1], [1, 1.14]);
+  const dim = useTransform(p, [0.25, 1], [0, 0.6]);
+  const text = useTransform(p, [0, 0.35], [1, 0]);
+
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 50, damping: 18 });
+  const sy = useSpring(my, { stiffness: 50, damping: 18 });
+  const manX = useTransform(sx, (v) => v * -16);
+  const manY = useTransform(sy, (v) => v * -8);
+  const nameX = useTransform(sx, (v) => v * 26);
+  const nameY = useTransform(sy, (v) => v * 12);
 
   useEffect(() => {
-    const current = roles[roleIdx];
-    let t: NodeJS.Timeout;
-    if (!deleting && displayed.length < current.length) {
-      t = setTimeout(() => setDisplayed(current.slice(0, displayed.length + 1)), 70);
-    } else if (!deleting && displayed.length === current.length) {
-      t = setTimeout(() => setDeleting(true), 2400);
-    } else if (deleting && displayed.length > 0) {
-      t = setTimeout(() => setDisplayed(displayed.slice(0, -1)), 35);
-    } else {
-      setDeleting(false);
-      setRoleIdx((i) => (i + 1) % roles.length);
-    }
-    return () => clearTimeout(t);
-  }, [displayed, deleting, roleIdx]);
+    if (still) return;
+    const fn = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      mx.set((e.clientX / innerWidth) * 2 - 1);
+      my.set((e.clientY / innerHeight) * 2 - 1);
+    };
+    window.addEventListener("pointermove", fn, { passive: true });
+    return () => window.removeEventListener("pointermove", fn);
+  }, [still, mx, my]);
 
   return (
-    <section id="home" className="min-h-screen flex flex-col" style={{ background: "var(--paper)" }}>
-      <div className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 pt-28 sm:pt-32 lg:pt-36 pb-14 sm:pb-20 w-full">
-        <div className="grid lg:grid-cols-[1fr_auto] gap-10 lg:gap-16 items-start">
-          <div>
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 mb-8 sm:mb-10"
-            >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="section-label">Available for opportunities</span>
-            </motion.div>
-            {/* Mobile Photo */}
-            <div className="flex lg:hidden justify-center mb-8">
-              <img
-                src="/images/profile/ProfilePic.jpg"
-                alt="Aiman Rahimi"
-                className="w-40 h-48 object-cover rounded-sm border"
+    <section ref={ref} id="home" data-tone="silk" className="relative h-[200svh]">
+      <div className="sticky top-0 h-[100svh] min-h-[34rem] overflow-hidden bg-claret text-silk">
+        <Silk />
+
+        <motion.h1
+          style={{ x: nameX, y: nameY }}
+          className="absolute inset-x-0 top-[11svh] px-5 text-[29vw] leading-[0.86] tracking-[-0.045em] sm:px-10 lg:top-[21svh] lg:flex lg:justify-between lg:pl-[3.4vw] lg:pr-[5vw] lg:text-[min(12.2vw,34svh)] lg:leading-none"
+        >
+          <motion.span className="block" style={{ x: left }}>
+            <span className="rise" style={wait(0)}>
+              <span>Rahimi</span>
+            </span>
+          </motion.span>
+          <motion.span className="block text-right lg:text-left" style={{ x: right }}>
+            <span className="rise" style={wait(0.12)}>
+              <span>Rahim</span>
+            </span>
+          </motion.span>
+        </motion.h1>
+
+        <motion.div style={{ scale, transformOrigin: "50% 100%" }} className="pointer-events-none absolute inset-0">
+          <motion.div style={{ x: manX, y: manY }} className="absolute inset-0">
+            <div className="stand absolute inset-x-0 bottom-[17svh] mx-auto aspect-[1264/1498] w-[min(96vw,calc((72svh-44vw)*0.844))] max-lg:[mask-image:linear-gradient(#000_62%,transparent)] lg:bottom-[-2%] lg:w-[min(78svh,45vw)]">
+              <Pic
+                src="/images/profile/aiman-rahimi.webp"
+                alt="Portrait of Aiman Rahimi"
+                sizes="(min-width: 1024px) 50vw, 96vw"
+                className="object-contain object-bottom"
+                priority
               />
-            </div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold mb-2 break-words"
-              style={{ fontFamily: "Playfair Display, serif", color: "var(--ink)", lineHeight: 1.05 }}
-            >
-              Aiman Rahimi
-            </motion.h1>
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.15 }}
-              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold italic mb-8 sm:mb-10 break-words"
-              style={{ fontFamily: "Playfair Display, serif", color: "var(--ink)", lineHeight: 1.05 }}
-            >
-              Rahim<span style={{ color: "var(--ink-ghost)" }}>.</span>
-            </motion.h1>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4 }}
-              className="flex items-center gap-3 mb-6"
-            >
-              <div className="h-px w-8 sm:w-12 bg-gray-900 flex-shrink-0" />
-              <span className="text-base sm:text-lg text-gray-600 min-w-0 sm:min-w-[260px]" style={{ fontFamily: "Epilogue, sans-serif" }}>
-                {displayed}<span className="cursor text-gray-900">|</span>
-              </span>
-            </motion.div>
-
-            <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="text-gray-500 max-w-lg leading-relaxed mb-8 sm:mb-10 text-sm sm:text-[15px]"
-            >
-              Building scalable apps, AI-powered solutions & real-world systems. Final-year Software Engineering student at{" "}
-              <span className="text-gray-800 font-medium">UniKL MIIT</span> under MARA IESP.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
-              className="flex flex-col sm:flex-row sm:flex-wrap gap-3 mb-10 sm:mb-12"
-            >
-              <a href="/AimanRahimi_Resume.pdf" className="btn-primary" download>
-                <Download size={15} />
-                Download Resume
-                <span className="text-xs opacity-70 ml-2">(PDF)</span>
-              </a>
-              <button
-                onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
-                className="btn-outline"
-              >
-                Contact Me
-                <ArrowRight size={15} />
-              </button>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.7 }}
-              className="flex items-center gap-2 text-gray-400 text-sm"
-            >
-              <MapPin size={14} />
-              <span>Kuala Lumpur, Malaysia</span>
-            </motion.div>
-          </div>
-          {/* Right side — profile photo + stats */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.35, duration: 0.6 }}
-            className="hidden lg:flex flex-col items-end gap-8 pt-8"
-          >
-            {/* Profile photo */}
-            <div className="relative" style={{ marginBottom: "12px" }}>
-              {/* Decorative offset frame */}
-              <div
-                className="absolute translate-x-3 translate-y-3"
-                style={{
-                  inset: 0,
-                  border: "1px solid var(--paper-border)",
-                  borderRadius: "2px",
-                  zIndex: 0,
-                }}
-              />
-              <div
-                className="relative overflow-hidden"
-                style={{
-                  width: "280px",
-                  height: "340px",
-                  borderRadius: "2px",
-                  border: "1px solid var(--paper-border)",
-                  boxShadow: "var(--shadow-soft)",
-                  zIndex: 1,
-                  background: "var(--paper-warm)",
-                }}
-              >
-                {/* Replace /profile.jpg with your actual image path in /public */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/images/profile/ProfilePic.jpg"
-                  alt="Aiman Rahimi"
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    const img = e.currentTarget as HTMLImageElement;
-                    img.style.display = "none";
-                    const parent = img.parentElement!;
-                    if (!parent.querySelector(".photo-fallback")) {
-                      const fb = document.createElement("div");
-                      fb.className = "photo-fallback";
-                      fb.style.cssText =
-                        "width:100%;height:100%;display:flex;align-items:center;justify-content:center;" +
-                        "font-family:'Playfair Display',serif;font-size:3rem;font-weight:700;" +
-                        "color:var(--ink-ghost);letter-spacing:-2px;";
-                      fb.textContent = "MA";
-                      parent.appendChild(fb);
-                    }
-                  }}
-                />
-              </div>
-              {/* Name tag */}
-              <div
-                className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap px-3 py-1 bg-white border border-gray-200 text-[10px] text-gray-400 tracking-widest uppercase"
-                style={{ fontFamily: "Epilogue, sans-serif", zIndex: 2 }}
-              >
-                Aiman Rahimi
-              </div>
             </div>
           </motion.div>
-        </div>
-      </div>
+        </motion.div>
 
-      {/* Marquee strip with tech icons */}
-      <div className="border-t border-b border-gray-200 py-3 bg-gray-50 marquee-wrap">
-        <div className="marquee-track">
-          {marqueeItems.map((item, i) => (
-            <span
-              key={i}
-              className="flex items-center gap-2.5 px-5 text-[11px] text-gray-400 tracking-widest uppercase whitespace-nowrap"
-              style={{ fontFamily: "Epilogue, sans-serif" }}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-[#1d040a] via-[#1d040a]/55 to-transparent lg:h-[34%]" />
+
+        <motion.div
+          style={{ opacity: text }}
+          className="absolute inset-x-0 bottom-0 flex flex-col gap-6 px-5 pb-8 sm:px-10 lg:flex-row lg:items-end lg:justify-between lg:px-[3.8vw] lg:pb-12"
+        >
+          <p className="appear max-w-[25rem] text-[17px] leading-relaxed lg:text-lg" style={wait(0.7)}>
+            Full stack developer in Kuala Lumpur. Final-year Software Engineering student at UniKL MIIT, available for
+            full-time work from February 2027.
+          </p>
+          <div className="appear flex flex-wrap items-center gap-x-8 gap-y-2 max-lg:pr-16" style={wait(0.9)}>
+            <a
+              href="/AimanRahimi_Resume.pdf"
+              download
+              className="fill bg-silk text-ink hover:text-silk [--fill:#8c2034]"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={item.icon}
-                alt={item.name}
-                width={15}
-                height={15}
-                style={{ opacity: 0.45, flexShrink: 0 }}
-              />
-              {item.name}
-              <span className="text-gray-300 ml-1.5">·</span>
-            </span>
-          ))}
-        </div>
+              Download resume
+            </a>
+            <a href="#contact" className="link lg:mr-16">
+              Get in touch
+            </a>
+          </div>
+        </motion.div>
+
+        <motion.div style={{ opacity: dim }} className="pointer-events-none absolute inset-0 bg-[#140206]" />
       </div>
     </section>
   );

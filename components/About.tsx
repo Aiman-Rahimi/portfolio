@@ -1,161 +1,62 @@
 "use client";
-
 import { motion } from "framer-motion";
+import { Count, fade, Heading, Inked } from "./Motion";
 
-const fade = (delay = 0) => ({
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" },
-  transition: { duration: 0.5, delay },
-});
+const education = [
+  {
+    period: "October 2024 – Present",
+    school: "Universiti Kuala Lumpur (UniKL MIIT)",
+    course: "Bachelor of Software Engineering with Honours",
+    cgpa: 3.66,
+    deans: "Dean's List in 5 of 6 semesters",
+  },
+  {
+    period: "November 2021 – March 2024",
+    school: "Kolej Profesional MARA Beranang, Selangor",
+    course: "Diploma in Computer Science",
+    cgpa: 3.66,
+    deans: "Dean's List in 4 of 6 semesters",
+  },
+];
 
 export default function About() {
   return (
-    <section
-      id="about"
-      className="py-20 sm:py-24 lg:py-32"
-      style={{ background: "var(--paper-warm)" }}
-    >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+    <section id="about" data-tone="paper" className="section relative z-10 -mt-[100svh] bg-paper">
+      <div className="wrap">
+        <Inked
+          text="I specialise in full-stack development, API integration, real-time systems and AI-based applications, with industry experience in both government and corporate environments."
+          className="max-w-[78rem] font-serif text-[clamp(2rem,4.7vw,4.9rem)] leading-[1.16] tracking-[-0.022em]"
+        />
+        <motion.div
+          {...fade()}
+          className="mt-14 grid gap-6 text-lg text-soft sm:grid-cols-2 sm:gap-12 lg:ml-auto lg:mt-24 lg:max-w-[60rem]"
+        >
+          <p>
+            I am a final-year Software Engineering undergraduate at UniKL MIIT under the MARA IPMA Excellent Student
+            Programme (IESP). My work so far covers system development, HR digitalisation and large-scale IT
+            infrastructure.
+          </p>
+          <p>
+            I am now a Full Stack Developer intern at Multimax, building a permit system for a Malaysian ministry, and I
+            am available for full-time work from February 2027.
+          </p>
+        </motion.div>
 
-        {/* LABEL */}
-        <motion.p {...fade()} className="section-label mb-10">
-          01 — About
-        </motion.p>
-
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-
-          {/* LEFT SIDE */}
-          <motion.div {...fade(0.1)}>
-            <h2
-              className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight mb-8"
-              style={{ fontFamily: "Playfair Display, serif" }}
-            >
-              Crafting software with <br className="hidden sm:block" />
-              <span className="italic">precision & purpose.</span>
-            </h2>
-
-            <div className="ruled-line mb-8" />
-
-            <div className="grid sm:grid-cols-2 gap-5 sm:gap-6">
-              {[
-                { label: "University", value: "UniKL MIIT" },
-                { label: "Programme", value: "MARA IESP" },
-                { label: "Field", value: "Software Engineering" },
-                { label: "Status", value: "Final Year" },
-              ].map(({ label, value }) => (
-                <div key={label}>
-                  <p className="section-label mb-1">{label}</p>
-                  <p className="text-gray-800 font-medium text-sm">
-                    {value}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-
-          {/* RIGHT SIDE */}
-          <motion.div {...fade(0.2)} className="space-y-5">
-
-            {/* SHORT PROFESSIONAL BIO */}
-            <p className="text-gray-600 leading-loose text-[15px]">
-              I am a final-year Software Engineering undergraduate at UniKL MIIT under the MARA IPMA Excellent Student Programme (IESP). I specialize in full-stack development, API integration, real-time systems, and AI-based applications.
-            </p>
-
-            <p className="text-gray-600 leading-loose text-[15px]">
-              I have industry experience in both government and corporate environments, contributing to system development, HR digitalisation, and large-scale IT infrastructure projects.
-            </p>
-
-            <p className="text-gray-600 leading-loose text-[15px]">
-              I am currently seeking a software engineering internship opportunity to apply my technical skills in a real-world development environment and gain further industry exposure.
-            </p>
-
-            {/* SKILLS */}
-            <div className="pt-4">
-              <div className="ruled-line mb-6" />
-
-              <div className="flex flex-wrap gap-2">
-                {[
-                  "Full Stack Development",
-                  "Mobile Development",
-                  "REST API Integration",
-                  "AI / ML Applications",
-                  "Real-time Systems",
-                  "Database Design",
-                ].map((s) => (
-                  <span key={s} className="tag">
-                    {s}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* EDUCATION */}
-            <div className="pt-2">
-              <div className="ruled-line mb-6" />
-
-              <h3 className="text-lg font-semibold mb-6">
-                Education
-              </h3>
-
-              <div className="space-y-6">
-
-                {/* UniKL */}
-                <div className="flex gap-4">
-                  <img
-                    src="/images/education/unikl.png"
-                    alt="UniKL"
-                    className="w-10 h-10 object-contain flex-shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-xs text-gray-400">
-                      October 2024 – Present
-                    </p>
-                    <p className="font-medium text-gray-900">
-                      University of Kuala Lumpur (UniKL MIIT)
-                    </p>
-                    <p className="text-gray-600 text-sm">
-                      Bachelor of Information Technology (Hons.) in Software Engineering
-                    </p>
-                    <p className="text-ink-soft text-sm font-medium">
-                      Current CGPA: 3.65
-                    </p>
-                    <p className="text-amber-600 text-sm">
-                      Dean's List (Semester 1, 2, 3 & 5)
-                    </p>
-                  </div>
-                </div>
-
-                {/* KPM */}
-                <div className="flex gap-4">
-                  <img
-                    src="/images/education/kpm.png"
-                    alt="KPM"
-                    className="w-10 h-10 object-contain flex-shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <p className="text-xs text-gray-400">
-                      November 2021 – March 2024
-                    </p>
-                    <p className="font-medium text-gray-900">
-                      Kolej Profesional MARA Beranang, Selangor
-                    </p>
-                    <p className="text-gray-600 text-sm">
-                      Diploma in Computer Science
-                    </p>
-                    <p className="text-ink-soft text-sm font-medium">
-                      CGPA: 3.66
-                    </p>
-                    <p className="text-amber-600 text-sm">
-                      Dean's List (Semester 3, 4, 5, 6)
-                    </p>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
-          </motion.div>
+        <div className="mt-28 lg:mt-44">
+          <Heading>Education</Heading>
+          <div className="mt-12 grid gap-x-16 gap-y-16 lg:mt-20 lg:grid-cols-2">
+            {education.map((e, i) => (
+              <motion.div key={e.school} {...fade(i * 0.12)}>
+                <p className="font-serif text-[clamp(6rem,14vw,13.5rem)] leading-[0.9] tracking-[-0.05em] text-wine">
+                  <Count to={e.cgpa} decimals={2} />
+                </p>
+                <p className="mt-4 text-muted">CGPA, {e.deans}</p>
+                <h3 className="mt-8 text-3xl sm:text-[2.5rem]">{e.course}</h3>
+                <p className="mt-4 text-lg text-soft">{e.school}</p>
+                <p className="text-muted">{e.period}</p>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

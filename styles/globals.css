@@ -2,236 +2,277 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Epilogue:wght@300;400;500;600;700&display=swap');
-
 :root {
-  --ink: #0a0a0a;
-  --ink-soft: #3d3d3d;
-  --ink-muted: #8a8a8a;
-  --ink-ghost: #c4c4c4;
-  --paper: #fafaf8;
-  --paper-warm: #f5f3ef;
-  --paper-border: #e8e5e0;
-  --accent: #1a1a1a;
-  --accent-red: #c0392b;
-  --accent-blue: #1d4ed8;
-  --accent-gold: #b8860b;
-  --shadow-soft: 0 2px 20px rgba(0,0,0,0.06);
-  --shadow-lift: 0 8px 40px rgba(0,0,0,0.12);
-  --shadow-deep: 0 20px 80px rgba(0,0,0,0.15);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --doors: cubic-bezier(0.76, 0, 0.18, 1);
+  /* When the opening doors have parted far enough for the page to begin */
+  --go: 1.75s;
+}
+html.seen {
+  --go: 0.1s;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
-html {
-  scroll-behavior: smooth;
-  overflow-x: hidden;
-  text-size-adjust: 100%;
-  -webkit-text-size-adjust: 100%;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-serif font-normal;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .font-serif,
+  h3 {
+    font-variant-numeric: lining-nums;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+  ::selection {
+    @apply bg-wine text-silk;
+  }
 }
 
-body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: 'Epilogue', sans-serif;
-  font-weight: 400;
-  line-height: 1.6;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
-main {
-  overflow-x: clip;
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[96rem] px-5 sm:px-10 lg:px-14;
+  }
+  .section {
+    @apply py-24 sm:py-32 lg:py-40;
+  }
+  .heading {
+    font-size: clamp(3.4rem, 9vw, 9rem);
+    letter-spacing: -0.035em;
+  }
+  .link {
+    @apply inline-flex min-h-11 items-center;
+    background: linear-gradient(currentColor, currentColor) 0 calc(50% + 0.75em) / 100% 1px no-repeat;
+    transition: background-size 0.6s var(--ease);
+  }
+  .link:hover {
+    animation: redraw 0.9s var(--ease);
+  }
+  /* A colour that rises to fill the button */
+  .fill {
+    @apply relative isolate inline-flex min-h-[3.25rem] items-center justify-center overflow-hidden px-8 text-[15px];
+    transition: color 0.5s var(--ease);
+  }
+  .fill::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--fill);
+    transform: translateY(101%);
+    transition: transform 0.6s var(--ease);
+  }
+  .fill:hover::before {
+    transform: none;
+  }
+}
+@keyframes redraw {
+  0% {
+    background-size: 100% 1px;
+    background-position: 100% calc(50% + 0.75em);
+  }
+  45% {
+    background-size: 0 1px;
+    background-position: 100% calc(50% + 0.75em);
+  }
+  46% {
+    background-size: 0 1px;
+    background-position: 0 calc(50% + 0.75em);
+  }
+  100% {
+    background-size: 100% 1px;
+    background-position: 0 calc(50% + 0.75em);
+  }
 }
 
-img, svg, video, canvas {
-  max-width: 100%;
-}
-
-section {
-  scroll-margin-top: 5rem;
-}
-
-button, a, input, textarea {
-  -webkit-tap-highlight-color: transparent;
-}
-
-h1, h2, h3, .display { 
-  font-family: 'Playfair Display', serif;
-  line-height: 1.1;
-}
-
-::-webkit-scrollbar { width: 3px; }
-::-webkit-scrollbar-track { background: var(--paper-warm); }
-::-webkit-scrollbar-thumb { background: var(--ink-ghost); }
-
-.progress-bar {
-  position: fixed;
-  top: 0; left: 0;
-  height: 2px;
-  background: var(--ink);
-  z-index: 9999;
-  transition: width 0.05s linear;
-}
-
-.section-label {
-  font-family: 'Epilogue', sans-serif;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  overflow-wrap: anywhere;
-}
-
-.ruled-line {
-  height: 1px;
-  background: var(--paper-border);
-}
-
-.card-hover {
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
-}
-.card-hover:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lift);
-}
-
-.tag {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border: 1px solid var(--paper-border);
-  border-radius: 2px;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.05em;
-  color: var(--ink-soft);
-  background: var(--paper-warm);
-  font-family: 'Epilogue', sans-serif;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.75rem;
-  background: var(--ink);
-  color: var(--paper);
-  border: 1px solid var(--ink);
-  font-family: 'Epilogue', sans-serif;
-  font-size: 0.85rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-  min-height: 44px;
-  justify-content: center;
-  text-align: center;
-}
-.btn-primary:hover {
-  background: transparent;
-  color: var(--ink);
-}
-
-.btn-outline {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.75rem;
-  background: transparent;
-  color: var(--ink);
-  border: 1px solid var(--paper-border);
-  font-family: 'Epilogue', sans-serif;
-  font-size: 0.85rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-decoration: none;
-  min-height: 44px;
-  justify-content: center;
-  text-align: center;
-}
-.btn-outline:hover {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-}
-
-/* Marquee */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.marquee-track {
-  animation: marquee 22s linear infinite;
-  display: flex;
-  width: max-content;
-}
-.marquee-wrap {
-  overflow: hidden;
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-}
-
-/* Blinking cursor */
-@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-.cursor { animation: blink 1s step-end infinite; }
-
-/* Number counter style */
-.stat-number {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(3rem, 6vw, 5rem);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--ink);
-}
-
-/* Timeline dot */
-.timeline-dot {
-  width: 9px; height: 9px;
-  border-radius: 50%;
-  background: var(--ink);
-  border: 2px solid var(--paper);
-  outline: 1px solid var(--ink);
-  flex-shrink: 0;
-  margin-top: 6px;
-}
-
-/* Noise texture overlay */
-body::after {
-  content: '';
+/* The opening: R, its reflection, then the doors part. Plain CSS, so it never waits for the script. */
+.doors {
   position: fixed;
   inset: 0;
+  z-index: 100;
   pointer-events: none;
-  opacity: 0.018;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  z-index: 9998;
+  animation: gone 0s 2.9s forwards;
 }
-
-@media (hover: none) {
-  .card-hover:hover {
+html.seen .doors {
+  display: none;
+}
+.door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.1%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  perspective: 60rem;
+  @apply bg-claret font-serif text-silk;
+  font-size: clamp(7rem, 17vw, 16rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.door.l {
+  left: 0;
+  justify-content: flex-end;
+  animation: part-l 1.15s 1.5s var(--doors) forwards;
+}
+.door.r {
+  right: 0;
+  justify-content: flex-start;
+  animation: part-r 1.15s 1.5s var(--doors) forwards;
+}
+.door.r span {
+  animation: appear 0.6s 0.1s ease-out both;
+}
+.door.l span {
+  transform-origin: 100% 50%;
+  animation: reflect 0.95s 0.5s var(--doors) both;
+}
+@keyframes reflect {
+  0% {
+    transform: rotateY(-180deg);
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  100% {
     transform: none;
-    box-shadow: none;
+  }
+}
+@keyframes part-l {
+  to {
+    transform: translateX(-101%);
+  }
+}
+@keyframes part-r {
+  to {
+    transform: translateX(101%);
+  }
+}
+@keyframes gone {
+  to {
+    visibility: hidden;
   }
 }
 
-@media (max-width: 640px) {
-  .section-label {
-    font-size: 0.64rem;
-    letter-spacing: 0.14em;
+.rise {
+  display: block;
+  overflow: hidden;
+  padding: 0.05em 0.06em 0.2em;
+  margin: -0.05em -0.06em -0.2em;
+}
+.rise > span {
+  display: block;
+  animation: rise 1.5s var(--ease) calc(var(--go) + var(--d, 0s)) both;
+}
+.appear {
+  animation: appear 1.2s ease-out calc(var(--go) + var(--d, 0s)) both;
+}
+.stand {
+  animation: stand 1.7s var(--ease) var(--go) both;
+}
+@keyframes rise {
+  from {
+    transform: translateY(112%);
   }
-
-  .btn-primary,
-  .btn-outline {
-    width: 100%;
-    padding: 0.8rem 1rem;
-    font-size: 0.8rem;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
   }
+}
+@keyframes stand {
+  from {
+    transform: translateY(14%) scale(1.06);
+    opacity: 0;
+  }
+}
 
-  .tag {
-    font-size: 0.68rem;
-    padding: 0.3rem 0.6rem;
+/* Photographs inside the experience panel breathe slowly */
+.breathe {
+  animation: breathe 7s linear both;
+}
+@keyframes breathe {
+  from {
+    transform: scale(1.1);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.bar {
+  transform-origin: bottom;
+  animation: bar 0.9s ease-in-out infinite alternate;
+}
+@keyframes bar {
+  from {
+    transform: scaleY(0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doors {
+    display: none;
+  }
+  .rise > span,
+  .appear,
+  .stand,
+  .breathe,
+  .bar,
+  .link:hover {
+    animation: none;
+  }
+}
+
+.no-bar {
+  scrollbar-width: none;
+}
+.no-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.rosette {
+  animation: turn 120s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+/* On a phone the certificates stack over each other; on a wide screen they fan out */
+.cert {
+  top: 5.5rem;
+}
+@media (min-width: 1024px) {
+  .cert {
+    z-index: var(--z);
+    transform: translate(calc(-50% + var(--x)), calc(var(--y) * 1px)) rotate(calc(var(--r) * 1deg));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rosette {
+    animation: none;
   }
 }

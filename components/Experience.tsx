@@ -1,316 +1,187 @@
 "use client";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { experiences, Job } from "@/lib/content";
+import { Photo } from "@/lib/photos";
+import Lightbox from "./Lightbox";
+import { ease, fade, Heading, Pic, Words } from "./Motion";
+import Silk from "./Silk";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Camera, Building2 } from "lucide-react";
-import { Download } from "lucide-react";
-import Lightbox, { LightboxPhoto } from "./Lightbox";
-import { Boxes } from "lucide-react";
-
-import { SiPhp, SiMysql, SiUipath } from "react-icons/si";
-
-const fade = (delay = 0) => ({
-  initial: { opacity: 0, y: 24 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-60px" },
-  transition: { duration: 0.5, delay },
-});
-
-const techIcons: Record<string, any> = {
-  PHP: SiPhp,
-  MySQL: SiMysql,
-  UiPath: SiUipath,
-  "Power Apps": Boxes,
-  "Power Automate": Boxes,
-  SharePoint: Boxes,
-};
-
-type Experience = {
-  period: string;
-  company: string;
-  role: string;
-  location: string;
-  description: string;
-  cover: {
-    src: string;
-    alt: string;
-    caption: string;
-  };
-  highlights: string[];
-  tech: string[];
-  photos: LightboxPhoto[];
-  pdf?: {
-    src: string;
-    title: string;
-    thumbnail?: string;
-  };
-};
-
-const experiences: Experience[] = [
-  {
-    period: "April 2024 - September 2024",
-    company: "Federal Court of Malaysia",
-    role: "Assistant System Analyst",
-    location: "Putrajaya",
-    description:
-      "Developed and implemented internal systems and supported national-level IT infrastructure projects.",
-
-    cover: {
-      src: "/images/poj.jpg",
-      alt: "Federal Court of Malaysia",
-      caption: "Federal Court of Malaysia",
-    },
-
-    highlights: [
-      "Developed and implemented the e-Latihan Industri system using PHP and MySQL, including full-stack development (database design, backend logic, and system deployment) for internship application management across Malaysian courts.",
-      "Supported rollout of Time Attendance Management System (TAMS) at Istana Kehakiman, Putrajaya, including documentation and user training (approx. 500+ staff users).",
-      "Supervised 4 subcontract workers during RVT cabling installation at Kompleks Mahkamah Kuala Lumpur and Mahkamah Pengerang, ensuring quality control and compliance with technical standards.",
-    ],
-
-    tech: ["PHP", "MySQL"],
-
-    photos: [
-      { src: "/images/poj/poj1.jpg", alt: "POJ", caption: "TAMS system collaboration" },
-      { src: "/images/poj/poj2.jpg", alt: "POJ", caption: "Security Training" },
-      { src: "/images/poj/poj3.jpg", alt: "POJ", caption: "RCNA WLAN Training" },
-      { src: "/images/poj/poj4.jpg", alt: "POJ", caption: "Live broadcast" },
-      { src: "/images/poj/poj5.jpg", alt: "POJ", caption: "RVT Project KL" },
-      { src: "/images/poj/poj6.jpg", alt: "POJ", caption: "Discussion session" },
-      { src: "/images/poj/poj7.jpg", alt: "POJ", caption: "RVT Project Johor" },
-      { src: "/images/poj/poj8.jpg", alt: "POJ", caption: "RVT Project Johor" },
-      { src: "/images/poj/poj9.jpg", alt: "POJ", caption: "TAMS training" },
-      { src: "/images/poj/poj10.jpg", alt: "POJ", caption: "Team bonding" },
-    ],
-  },
-
-  {
-    period: "December 2023 - March 2024",
-    company: "Denso (MALAYSIA) Sdn Bhd",
-    role: "HR Digitalization Internship",
-    location: "Bandar Baru Bangi, Selangor",
-    description:
-      "Contributed to HR Digital Transformation using Microsoft Power Platform and automation tools.",
-
-    cover: {
-      src: "/images/denso.jpg",
-      alt: "Denso Malaysia",
-      caption: "Denso Malaysia Plant",
-    },
-
-    highlights: [
-      "Contributed to HR Digital Transformation (DX) project by developing and supporting digital workflows using Microsoft PowerApps, Power Automate, and SharePoint Lists.",
-      "Supported in automation of HR processes to improve operational efficiency and reduce manual workflow.",
-      "Participated in RIPI training (Denso Asia) and supported internal staff training sessions on UiPath RPA tools, contributing to employee upskilling in automation technologies.",
-      "Created PowerApps training documentation (E-Book) for employee learning and system adoption."
-    ],
-
-    tech: ["Power Apps", "Power Automate", "SharePoint", "UiPath"],
-
-    pdf: {
-      src: "/images/denso/PowerAppsManual.pdf",
-      title: "PowerApps Training Manual",
-      thumbnail: "/images/denso/pdf-thumb.png"
-    },
-
-    photos: [
-      { src: "/images/denso/denso.jpg", alt: "Denso", caption: "Developing a custom Lucky Draw system for the Denso Annual Dinner. Leveraging the power of PowerApps for the UI and UiPath for the backend automation." },
-      { src: "/images/denso/denso (1).jpg", alt: "Denso", caption: "Day 1 of my internship journey at Denso." },
-      { src: "/images/denso/denso (4).jpg", alt: "Denso", caption: "A deep dive into process mapping. Analyzing the retirement letter workflow to identify automation opportunities using RPA to maximize operational efficiency." },
-      { src: "/images/denso/denso (5).jpg", alt: "Denso", caption: "A proud moment in my career. My supervisor sent a letter to Kolej Profesional MARA Beranang expressing gratitude for my performance. Knowing my work made a real impact—and opened doors for future interns from my college—is incredibly rewarding." },
-      { src: "/images/denso/denso (6).jpg", alt: "Denso", caption: "Gained hands-on exposure to the production floor to better understand manufacturing workflows and operational standards." },
-      { src: "/images/denso/denso (7).jpg", alt: "Denso", caption: "Developed a centralized Warranty Claim Summary system using Power Apps to streamline data tracking and maintain high quality-control standards." },
-      { src: "/images/denso/denso (8).jpg", alt: "Denso", caption: "Experienced the company’s vibrant workplace culture during the annual Chinese New Year celebration and traditional lion dance performance." },
-      { src: "/images/denso/denso (9).jpg", alt: "Denso", caption: "Assisted in coordinating the Long Service Award ceremony, an event dedicated to honoring employees with over 30 years of commitment to Denso." },
-      { src: "/images/denso/denso (10).jpg", alt: "Denso", caption: "Completed the Intermediate RPA Training (English session) conducted for Denso employees across the Asia region." },
-      { src: "/images/denso/denso (11).jpg", alt: "Denso", caption: "Stock count day. Can’t take photos inside the warehouse, so here’s the fit for the day. A lot of walking ahead." },
-      { src: "/images/denso/denso (12).jpg", alt: "Denso", caption: "Appointed as the official photographer for the Denso Skills Competition, documenting expertise in technical categories such as soldering, maintenance, and quality checking." },
-      { src: "/images/denso/denso (13).jpg", alt: "Denso", caption: "Completed the Beginner RPA Training session, collaborating with regional colleagues to build a foundation in automated business processes." },
-      { src: "/images/denso/denso (14).jpg", alt: "Denso", caption: "Managed the technical setup and hardware configuration for staff training sessions to ensure a smooth learning environment for all participants." },
-    ],
-  },
+/** The government system has no photographs to show, so its own figures take the panel. */
+const figures = [
+  ["12", "modules specified"],
+  ["23", "ministry officers"],
+  ["170+", "automated tests"],
 ];
 
+function Panel({ job, on, open }: { job: Job; on: boolean; open: (i: number) => void }) {
+  const [at, setAt] = useState(0);
+  const still = useReducedMotion();
+  const shots: Photo[] = job.cover ? [job.cover, ...job.photos.slice(0, 6)] : [];
+  const n = shots.length || figures.length;
+
+  useEffect(() => {
+    if (!on || still) return;
+    const t = setInterval(() => setAt((i) => (i + 1) % n), 3600);
+    return () => clearInterval(t);
+  }, [on, still, n]);
+
+  if (!shots.length) {
+    return (
+      <div className="absolute inset-0 overflow-hidden bg-claret text-silk">
+        {on && <Silk />}
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={at}
+            className="absolute inset-0 flex flex-col justify-end overflow-hidden p-8 sm:p-12"
+            initial={{ opacity: 0, y: 70 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -70, transition: { duration: 0.4, ease: "easeIn" } }}
+            transition={{ duration: 1.1, ease, delay: 0.3 }}
+          >
+            <p className="font-serif text-[clamp(7rem,17vw,17rem)] leading-[0.85] tracking-[-0.05em]">
+              {figures[at][0]}
+            </p>
+            <p className="mt-5 text-lg">{figures[at][1]}</p>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    );
+  }
+  return (
+    <button
+      data-cursor="Open"
+      onClick={() => open(Math.max(0, at - 1))}
+      aria-label={`Open photos from ${job.company}`}
+      className="absolute inset-0 overflow-hidden bg-claret"
+    >
+      <AnimatePresence initial={false}>
+        <motion.span
+          key={at}
+          className="absolute inset-0 overflow-hidden"
+          initial={{ clipPath: "inset(0% 0% 0% 100%)" }}
+          animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+          exit={{ opacity: 0.999 }}
+          transition={{ duration: 1.3, ease }}
+        >
+          <span className={`absolute inset-0 ${on ? "breathe" : ""}`}>
+            <Pic src={shots[at].src} sizes="(min-width: 1024px) 46vw, 100vw" />
+          </span>
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  );
+}
+
 export default function Experience() {
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-  const [activeExp, setActiveExp] = useState(0);
+  const [photos, setPhotos] = useState<Photo[]>([]);
+  const [index, setIndex] = useState<number | null>(null);
+  const [active, setActive] = useState(0);
+  const jobs = useRef<(HTMLElement | null)[]>([]);
 
-  const currentPhotos = experiences[activeExp]?.photos ?? [];
-  const total = currentPhotos.length;
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => e.isIntersecting && setActive(jobs.current.indexOf(e.target as HTMLElement))),
+      { rootMargin: "-52% 0px -47% 0px" },
+    );
+    jobs.current.forEach((j) => j && io.observe(j));
+    return () => io.disconnect();
+  }, []);
 
-  const openPhoto = (expIdx: number, photoIdx: number) => {
-    setActiveExp(expIdx);
-    setLightboxIdx(photoIdx);
+  const opener = (job: Job) => (i: number) => {
+    setPhotos(job.photos);
+    setIndex(i);
   };
 
   return (
-    <section id="experience" className="py-20 sm:py-24 lg:py-32" style={{ background: "var(--paper)" }}>
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+    <section id="experience" data-tone="paper" className="relative z-10 bg-paper">
+      <div className="wrap pb-14 pt-4 lg:pb-24">
+        <Heading>Experience</Heading>
+      </div>
 
-        <motion.p {...fade()} className="section-label mb-12">
-          02 — Experience
-        </motion.p>
-
-        <div className="grid lg:grid-cols-[220px_1fr] gap-10 lg:gap-14">
-
-          <motion.div {...fade(0.1)}>
-            <h2 className="text-3xl sm:text-4xl font-semibold lg:sticky top-28 leading-tight"
-              style={{ fontFamily: "Playfair Display, serif" }}>
-              Where I&apos;ve<br />
-              <span className="italic">worked.</span>
-            </h2>
-          </motion.div>
-
-          <div className="relative">
-
-            <div className="absolute left-0 top-2 bottom-2 w-px bg-[var(--paper-border)] hidden sm:block" />
-
-            <div className="space-y-16">
-
-              {experiences.map((exp, i) => (
+      <div className="lg:grid lg:grid-cols-[46%_1fr]">
+        <div className="hidden lg:block">
+          <div className="sticky top-0 h-[100svh] overflow-hidden bg-claret">
+            {experiences.map((job, i) => (
+              <motion.div
+                key={job.company}
+                className="absolute inset-0"
+                style={{ zIndex: i }}
+                initial={false}
+                animate={{ clipPath: active >= i ? "inset(0% 0% 0% 0%)" : "inset(100% 0% 0% 0%)" }}
+                transition={{ duration: 1.2, ease }}
+                aria-hidden={active !== i}
+              >
                 <motion.div
-                  key={exp.company}
-                  {...fade(0.15 + i * 0.1)}
-                  className="sm:pl-8 relative"
+                  className="absolute inset-0"
+                  initial={false}
+                  animate={{ y: active > i ? "-14%" : "0%" }}
+                  transition={{ duration: 1.2, ease }}
                 >
-                  <div className="timeline-dot absolute left-0 top-2 -translate-x-[4px] hidden sm:block" />
-
-                  <p className="section-label mb-2">
-                    {exp.period} · {exp.location}
-                  </p>
-
-                  <h3 className="text-xl font-semibold"
-                    style={{ fontFamily: "Playfair Display, serif" }}>
-                    {exp.company}
-                  </h3>
-
-                  <p className="text-sm text-gray-500 mb-4">
-                    {exp.role}
-                  </p>
-
-                  {/* COVER */}
-                  <div className="mb-6 max-w-xl overflow-hidden rounded-xl border bg-[var(--paper-warm)]"
-                    style={{ borderColor: "var(--paper-border)" }}>
-                    <div className="aspect-[16/9] overflow-hidden">
-                      <img
-                        src={exp.cover.src}
-                        alt={exp.cover.alt}
-                        className="w-full h-full object-cover hover:scale-[1.02] transition"
-                      />
-                    </div>
-
-                    <div className="flex items-center gap-2 px-4 py-2 text-xs text-gray-500">
-                      <Building2 size={14} />
-                      {exp.cover.caption}
-                    </div>
-                  </div>
-
-                  <p className="text-sm text-gray-600 mb-5">
-                    {exp.description}
-                  </p>
-
-                  <ul className="space-y-2 mb-5">
-                    {exp.highlights.map((h) => (
-                      <li key={h} className="text-sm text-gray-600 flex gap-2">
-                        <span className="text-gray-400 flex-shrink-0">—</span>
-                        <span className="min-w-0">{h}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="flex flex-wrap gap-2 mb-6">
-                    {exp.tech.map((t) => {
-                      const Icon = techIcons[t];
-                      return (
-                        <span
-                          key={t}
-                          className="flex items-center gap-2 px-3 py-1 rounded-full border text-xs bg-white/40"
-                          style={{ borderColor: "var(--paper-border)" }}
-                        >
-                          {Icon && <Icon size={14} />}
-                          {t}
-                        </span>
-                      );
-                    })}
-                  </div>
-
-                  {/* PDF unchanged */}
-                  {exp.pdf && (
-                    <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-4 p-3 rounded-lg border"
-                      style={{ borderColor: "var(--paper-border)" }}>
-                      <img
-                        src={exp.pdf.thumbnail}
-                        className="w-[80px] h-[100px] object-cover rounded-md border"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-gray-700">
-                          {exp.pdf.title}
-                        </p>
-                        <p className="text-xs text-gray-500">PDF Document</p>
-                      </div>
-                      <a
-                        href={exp.pdf.src}
-                        target="_blank"
-                        className="inline-flex min-h-11 items-center gap-2 text-blue-500 text-sm"
-                      >
-                        <Download size={14} />
-                        Download
-                      </a>
-                    </div>
-                  )}
-
-                  {/* ✅ ONLY FIXED PHOTOS SECTION */}
-                  <div className="flex flex-wrap gap-2">
-                    {exp.photos.slice(0, 5).map((p, pi) => {
-                      const isLastVisible = pi === 4;
-                      const extraCount = exp.photos.length - 5;
-
-                      return (
-                        <button
-                          key={pi}
-                          onClick={() => openPhoto(i, pi)}
-                          aria-label={p.caption || p.alt || `Open work photo ${pi + 1}`}
-                          className="w-[64px] sm:w-[72px] h-[58px] sm:h-[64px] overflow-hidden rounded-md border relative flex-shrink-0"
-                          style={{ borderColor: "var(--paper-border)" }}
-                        >
-                          <img
-                            src={p.src}
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
-
-                          {isLastVisible && extraCount > 0 && (
-                            <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white text-xs font-medium">
-                              +{extraCount} more
-                            </div>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
+                  <Panel job={job} on={active === i} open={opener(job)} />
                 </motion.div>
-              ))}
-
-            </div>
+              </motion.div>
+            ))}
           </div>
+        </div>
+
+        <div>
+          {experiences.map((job, i) => (
+            <article
+              key={job.company}
+              ref={(el) => {
+                jobs.current[i] = el;
+              }}
+              className="flex flex-col justify-center pb-24 lg:min-h-[115svh] lg:px-[5.5vw] lg:py-28"
+            >
+              <div className="relative mb-10 aspect-[5/4] overflow-hidden lg:hidden">
+                <Panel job={job} on={active === i} open={opener(job)} />
+              </div>
+              <div className="px-5 sm:px-10 lg:px-0">
+                <motion.p {...fade()} className="text-muted">
+                  {job.period}
+                </motion.p>
+                <motion.h3
+                  className="mt-3 text-[clamp(2.5rem,4.3vw,4.4rem)]"
+                  initial="down"
+                  whileInView="up"
+                  viewport={{ once: true, amount: 0.4 }}
+                >
+                  <Words text={job.company} />
+                </motion.h3>
+                <motion.p {...fade(0.1)} className="mt-4 text-lg">
+                  {job.role}, {job.location}
+                </motion.p>
+                <motion.p {...fade()} className="mt-8 max-w-[40rem] font-serif text-2xl leading-[1.4]">
+                  {job.description}
+                </motion.p>
+                <ul className="mt-7 max-w-[40rem] space-y-4 text-soft">
+                  {job.highlights.map((h, k) => (
+                    <motion.li key={h} {...fade(k * 0.06)}>
+                      {h}
+                    </motion.li>
+                  ))}
+                </ul>
+                <motion.div {...fade()} className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-1">
+                  <p className="w-full text-muted">{job.tech.join(", ")}</p>
+                  {job.photos.length > 0 && (
+                    <button className="link" onClick={() => opener(job)(0)}>
+                      See all {job.photos.length} photos
+                    </button>
+                  )}
+                  {job.pdf && (
+                    <a href={job.pdf.src} target="_blank" rel="noreferrer" className="link">
+                      {job.pdf.title} (PDF)
+                    </a>
+                  )}
+                </motion.div>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
 
-      <Lightbox
-        photos={currentPhotos}
-        index={lightboxIdx}
-        onClose={() => setLightboxIdx(null)}
-        onPrev={() =>
-          setLightboxIdx((i) =>
-            i !== null ? (i - 1 + total) % total : null
-          )
-        }
-        onNext={() =>
-          setLightboxIdx((i) =>
-            i !== null ? (i + 1) % total : null
-          )
-        }
-      />
+      <Lightbox photos={photos} index={index} onChange={setIndex} />
     </section>
   );
 }
