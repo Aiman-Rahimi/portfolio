@@ -198,29 +198,16 @@ export const rostam: Photo[] = [
 ];
 
 export const pawsible: Photo[] = [
-  { src: "/images/projects/pawsible/pawsible.png", alt: "Pawsible: Landing page", caption: "Landing page" },
-  { src: "/images/projects/pawsible/pawsible (4).png", alt: "Pawsible: Browse pets", caption: "Browse pets" },
-  { src: "/images/projects/pawsible/pawsible (5).png", alt: "Pawsible: Pet profile", caption: "Pet profile" },
-  { src: "/images/projects/pawsible/pawsible (6).png", alt: "Pawsible: Matching quiz", caption: "Matching quiz" },
-  {
-    src: "/images/projects/pawsible/pawsible (10).png",
-    alt: "Pawsible: Adoption requests",
-    caption: "Adoption requests",
-  },
-  {
-    src: "/images/projects/pawsible/pawsible (7).png",
-    alt: "Pawsible: Rewards leaderboard",
-    caption: "Rewards leaderboard",
-  },
-  { src: "/images/projects/pawsible/pawsible (8).png", alt: "Pawsible: Saved pets", caption: "Saved pets" },
-  { src: "/images/projects/pawsible/pawsible (9).png", alt: "Pawsible: User profile", caption: "User profile" },
-  {
-    src: "/images/projects/pawsible/pawsible (3).png",
-    alt: "Pawsible: How adoption works",
-    caption: "How adoption works",
-  },
-  { src: "/images/projects/pawsible/pawsible (2).png", alt: "Pawsible: Features", caption: "Features" },
-  { src: "/images/projects/pawsible/pawsible (1).png", alt: "Pawsible: Sign in", caption: "Sign in" },
+  { src: "/images/projects/pawsible/pawsible (1).png", alt: "Pawsible: Home: swipeable pet cards", caption: "Home: swipeable pet cards" },
+  { src: "/images/projects/pawsible/pawsible (2).png", alt: "Pawsible: How adoption works", caption: "How adoption works" },
+  { src: "/images/projects/pawsible/pawsible (3).png", alt: "Pawsible: Interactive shelter map", caption: "Interactive shelter map" },
+  { src: "/images/projects/pawsible/pawsible (4).png", alt: "Pawsible: Happy tails", caption: "Happy tails" },
+  { src: "/images/projects/pawsible/pawsible (5).png", alt: "Pawsible: Browse pets", caption: "Browse pets" },
+  { src: "/images/projects/pawsible/pawsible (6).png", alt: "Pawsible: Pet profile", caption: "Pet profile" },
+  { src: "/images/projects/pawsible/pawsible (7).png", alt: "Pawsible: Find a match", caption: "Find a match" },
+  { src: "/images/projects/pawsible/pawsible (8).png", alt: "Pawsible: Community", caption: "Community" },
+  { src: "/images/projects/pawsible/pawsible (9).png", alt: "Pawsible: Adoption guide", caption: "Adoption guide" },
+  { src: "/images/projects/pawsible/pawsible (10).png", alt: "Pawsible: Staff dashboard", caption: "Staff dashboard" },
 ];
 
 export const spendly: Photo[] = [

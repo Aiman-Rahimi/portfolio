@@ -127,18 +127,10 @@ export const projects: Project[] = [
     photos: evlife,
   },
   {
-    title: "Rostam Mart",
-    description:
-      "ASP.NET MVC e-commerce platform for online grocery shopping, featuring role-based authentication, shopping cart, checkout processing, order tracking, and an admin dashboard with sales reporting.",
-    tech: ["ASP.NET MVC", "C#", "SQL Server"],
-    github: "https://github.com/Aiman-Rahimi/RostamMart-",
-    photos: rostam,
-  },
-  {
     title: "Pawsible",
     description:
-      "Modern pet adoption platform connecting rescue shelters with adopters. Role-based dashboards, application tracking, and a clean matching interface.",
-    tech: ["Next.js", "PostgreSQL", "Prisma", "Tailwind CSS"],
+      "Bilingual (English and Malay) pet adoption platform connecting rescue shelters in 11 countries with adopters. Swipeable pet cards, an interactive shelter map, a find-a-match quiz, staff dashboards and an adoption workflow that is safe under concurrent decisions, backed by automated tests and CI.",
+    tech: ["Next.js 16", "TypeScript", "PostgreSQL", "Prisma", "Vitest"],
     github: "https://github.com/Aiman-Rahimi/pawsible",
     photos: pawsible,
   },
@@ -150,6 +142,14 @@ export const projects: Project[] = [
     github: "https://github.com/Aiman-Rahimi/spendly",
     demo: "https://spendly-rosy.vercel.app/",
     photos: spendly,
+  },
+  {
+    title: "Rostam Mart",
+    description:
+      "ASP.NET MVC e-commerce platform for online grocery shopping, featuring role-based authentication, shopping cart, checkout processing, order tracking, and an admin dashboard with sales reporting.",
+    tech: ["ASP.NET MVC", "C#", "SQL Server"],
+    github: "https://github.com/Aiman-Rahimi/RostamMart-",
+    photos: rostam,
   },
   {
     title: "InsightAI",
